@@ -1,0 +1,39 @@
+requestAnimationFrame(lp);
+return;
+}
+if (st.br && st.lng > 0) {
+st.lng = Math.max(0, st.lng - 0.55);
+document.getElementById('bpm').textContent = '54';
+} else {
+st.br = 0;
+st.lng = Math.min(100, st.lng + 0.35);
+document.getElementById('bpm').textContent = st.lng < 40 ? '118' : '74';
+}
+st.rec *= 0.85;
+const ts = st.br && st.lng > 5 ? 0.35 : 1;
+cd = 0;
+st.en.forEach(e => {
+if (!e.al) return;
+e.x += e.sp * (e.alt ? 1.7 : 1) * ts;
+if (Math.abs(e.x - e.bx) > e.rng) e.sp *= -1;
+if (!cd && Math.abs(st.ax - e.x) < 35 * e.s && Math.abs(st.ay - e.y) < 55 * e.s) {
+cd = e.d;
+}
+});
+document.getElementById('dst').textContent = cd ? ${cd} м : '---';
+st.pt.forEach(p => { p.x += p.vx; p.y += p.vy; p.l--; });
+st.pt = st.pt.filter(p => p.l > 0);
+st.ph += st.br && st.lng > 5 ? 0.025 : 0.065;
+const a = st.br && st.lng > 5 ? 1.2 : 9.5;
+const camX = st.ax + Math.sin(st.ph) * a;
+const camY = st.ay + Math.cos(st.ph * 1.4) * a + st.rec;
+drw(camX, camY, st.zm[st.z]);
+scp();
+requestAnimationFrame(lp);
+}
+document.getElementById('ply').addEventListener('click', () => {
+document.getElementById('scr').style.display = 'none';
+st.run = 1;
+spw();
+lp();
+});
